@@ -34,7 +34,7 @@ jobs:
       - name: Check exchange calendar and run any missing session
         id: update
         run: python publish.py
-      - run: node --check site/app.js && node test.cjs
+      - run: node --check site/app.js && node test.cjs && node check-site.cjs
       - if: steps.update.outputs.fresh == 'true'
         uses: actions/upload-artifact@v7
         with:
@@ -90,3 +90,5 @@ jobs:
           path: site
       - id: pages
         uses: actions/deploy-pages@v4
+      - name: Check all deployed files over public HTTPS
+        run: node check-site.cjs --live
