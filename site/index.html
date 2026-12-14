@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EchVent · Main Stage</title>
+<meta name="description" content="US equity screen with end-of-day setup rankings and TradingView charts.">
+<meta name="theme-color" content="#0b111a">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="shell bar">
+<div class="brand"><img src="icon.svg" width="32" height="32" alt="">EchVent</div>
+<div class="crumb">Main Stage</div>
+<div class="spacer"></div>
+<button id="methodBtn" class="sub">Screen rules</button>
+<button class="sub" id="compareBtn" disabled>Compare CSV</button>
+<button id="export" aria-label="Export rankings CSV" disabled><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg><span>Export</span></button>
+</div></header>
+<main class="shell">
+<div class="spread heading"><div><div class="eyebrow"><i></i> US EQUITIES &nbsp; / &nbsp; END OF DAY</div><h1>Market scanner</h1></div>
+<div class="time"><span>Market close</span><strong id="date">Checking…</strong></div></div>
+<div class="status" role="status" id="status">Checking the latest published close…</div>
+<section class="stats" id="stats" aria-label="Scan coverage"></section>
+<section class="board" id="board" hidden>
+<aside class="box">
+<div class="pad"><div class="spread"><h2>Rankings <span id="count"></span></h2><button class="link" id="changes">Changes</button></div>
+<div class="tabs" id="sides"><button data-side="A" aria-pressed="true">Best side</button><button data-side="L" aria-pressed="false">Long</button><button data-side="S" aria-pressed="false">Short</button></div>
+<div class="tools"><label><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8.5" cy="8.5" r="6"/><path d="m13 13 5 5"/></svg>
+<input type="search" id="find" placeholder="Find symbol" aria-label="Find a symbol"></label>
+<select id="filter" aria-label="Filter rankings"><option value="">All setups</option><option>Conditional</option><option>Watch</option><option>Pass</option><option>Event risk</option><option value="new">New matches</option></select></div></div>
+<div class="cols labels"><span>Rank</span><span>Symbol</span><span>Setup</span><button id="sort" class="link">Score ↕</button></div>
+<div id="list" aria-label="Matching stocks"></div>
+<div class="tip">↑ ↓ &nbsp; Browse &nbsp; · &nbsp; / &nbsp; Search</div>
+</aside>
+<article id="detail" class="box"><div class="pad"><div class="spread">
+<div><div class="group"><h2 id="ticker"></h2><span id="ex"></span><span id="badge"></span></div><div id="pattern"></div></div>
+<a id="open" target="_blank" rel="noopener noreferrer">TradingView ↗</a>
+</div></div>
+<div id="chart"></div>
+<div class="scorepad"><div class="spread"><h2>Score breakdown</h2><span class="muted">Out of 100</span></div>
+<div id="scores"></div><div id="bars"></div><p id="result"></p></div>
+</article>
+<div class="box" hidden id="empty">No results for this view. <button class="link" id="reset">Clear filters</button></div>
+</section>
+<footer><p id="coverage"></p>
+<p>Daily research rankings. Scores measure rule alignment and do not predict returns. TradingView charts may show a later session. Verify the date and current quotes independently.</p>
+<a href="https://github.com/EchoNG2T/echvent" target="_blank" rel="noopener">GitHub ↗</a> &nbsp; · &nbsp; <a href="https://github.com/EchoNG2T/echvent/actions/workflows/pages.yml" target="_blank" rel="noopener">Update history ↗</a></footer>
+</main>
+<dialog id="rules"><div class="spread"><h2>Main Stage rules</h2><button data-close aria-label="Close">×</button></div>
+<p>The scanner rebuilds the U.S. stock list after each market close. A stock must meet all four conditions.</p>
+<ol><li>Market capitalization of at least $2 billion</li><li>Closing price at or above the 200-day simple moving average</li><li>One-year beta above 1</li><li>Closing price times current calendar month volume above $900 million</li></ol>
+<p>Primary listings are estimated from U.S. equity and exchange metadata. Beta uses 52 weekly returns against the S&amp;P 500. The scan requires 252 complete daily bars and 53 weekly endpoints. Independent data and listing differences can change the results compared with TradingView. The screen does not sync individual TradingView accounts.</p>
+<h3>How to read the rankings</h3>
+<p>Best side gives priority to conditional setups, then watch candidates, passes and event flags. Long and Short rank the same matches by the selected score. The status always describes the best setup. A stock marked Pass still met the four screen conditions.</p>
+<p>Conditional setups meet the trend, risk and volume checks at the close. A watch score is at least 65 with unmet conditions. The event flag covers large recent price moves or known upcoming earnings. Event data may be incomplete.</p>
+<p>Refreshes are scheduled for 4:25 pm New York time, or 1:25 pm on early closes. The site checks for a new publication every three minutes.</p></dialog>
+<dialog id="delta"><div class="spread"><h2>Membership changes</h2><button data-close aria-label="Close">×</button></div><div id="diff"></div></dialog>
+<dialog id="compare"><div class="spread"><h2>Compare a TradingView export</h2><button data-close aria-label="Close">×</button></div>
+<p id="sessionHint"></p><p>Choose a screener CSV with a Symbol column. The comparison runs in this browser. It leaves the daily stock list unchanged.</p>
+<p><input type="file" id="csvFile" accept=".csv,text/csv" aria-label="TradingView export"></p>
+<p id="comparison" role="status"></p></dialog>
+</body></html>

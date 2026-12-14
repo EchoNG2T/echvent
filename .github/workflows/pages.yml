@@ -1,0 +1,92 @@
+name: Main Stage • market close and Pages
+on:
+  schedule:
+    - cron: '25 13,16 * * 1-5'
+      timezone: America/New_York
+    - cron: '49 17 * * 1-5'
+      timezone: America/New_York
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: main-stage-pages
+  cancel-in-progress: false
+jobs:
+  scan:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 65
+    outputs:
+      fresh: ${{ steps.update.outputs.fresh }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -q -r requirements.txt
+      - run: python -m unittest test.py
+      - name: Check exchange calendar and run any missing session
+        id: update
+        run: python publish.py
+      - run: node --check site/app.js && node test.cjs
+      - if: steps.update.outputs.fresh == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: rankings
+          path: site/scan.json
+          retention-days: 1
+  save:
+    needs: scan
+    if: needs.scan.outputs.fresh == 'true'
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+      - uses: actions/download-artifact@v8
+        with:
+          name: rankings
+          path: site/
+      - name: Save derived rankings only
+        run: |
+          node test.cjs
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add site/scan.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Publish market screen for $(jq -r .asOf site/scan.json)"
+          git push origin HEAD:main
+  deploy:
+    needs: [scan, save]
+    if: >-
+      always() && needs.scan.result == 'success' &&
+      (needs.save.result == 'success' ||
+       (needs.save.result == 'skipped' && github.event_name != 'schedule'))
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: main
+          persist-credentials: false
+      - run: node test.cjs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+      - id: pages
+        uses: actions/deploy-pages@v4
